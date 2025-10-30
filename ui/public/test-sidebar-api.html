@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Test - Sidebar Menu</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #333;
+        border-bottom: 2px solid #ff6600;
+        padding-bottom: 10px;
+      }
+      .test-button {
+        background: #ff6600;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 10px 5px;
+      }
+      .test-button:hover {
+        background: #e55a00;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 4px;
+        border-left: 4px solid #ff6600;
+      }
+      .success {
+        border-left-color: #4caf50;
+        background: #f1f8f4;
+      }
+      .error {
+        border-left-color: #f44336;
+        background: #fef1f0;
+      }
+      pre {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+      .menu-list {
+        list-style: none;
+        padding: 0;
+      }
+      .menu-item {
+        padding: 10px;
+        margin: 5px 0;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .caption {
+        font-weight: bold;
+        color: #333;
+      }
+      .url {
+        color: #666;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Sidebar Menu API Test</h1>
+
+      <div>
+        <button class="test-button" onclick="testAPI()">Test API Direct</button>
+        <button class="test-button" onclick="testAPIViaProxy()">
+          Test API Via Proxy
+        </button>
+        <button class="test-button" onclick="testAPIStructure()">
+          Check Response Structure
+        </button>
+      </div>
+
+      <div id="result"></div>
+    </div>
+
+    <script>
+      const resultDiv = document.getElementById("result");
+
+      function showResult(html, isSuccess = true) {
+        resultDiv.innerHTML = `<div class="result ${
+          isSuccess ? "success" : "error"
+        }">${html}</div>`;
+      }
+
+      async function testAPI() {
+        try {
+          showResult(
+            "⏳ Testing direct API call to http://localhost:4000/api/reports/menu..."
+          );
+
+          const response = await fetch(
+            "http://localhost:4000/api/reports/menu"
+          );
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            const menuItems = data.data?.menuItems || [];
+            showResult(
+              `
+                        <h3>✅ API Direct Call Success!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Menu Items Count:</strong> ${
+                          menuItems.length
+                        }</p>
+                        <p><strong>Response Structure:</strong></p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `,
+              true
+            );
+          } else {
+            throw new Error("API returned error");
+          }
+        } catch (error) {
+          showResult(
+            `
+                    <h3>❌ API Direct Call Failed</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p>This might be a CORS issue. Try the proxy test.</p>
+                `,
+            false
+          );
+        }
+      }
+
+      async function testAPIViaProxy() {
+        try {
+          showResult("⏳ Testing API via proxy /api/reports/menu...");
+
+          const response = await fetch("/api/reports/menu");
+          const data = await response.json();
+
+          if (response.ok && data.success) {
+            const menuItems = data.data?.menuItems || [];
+
+            let menuHTML = '<ul class="menu-list">';
+            menuItems.forEach((item) => {
+              menuHTML += `
+                            <li class="menu-item">
+                                <span class="caption">${item.caption}</span>
+                                <span class="url">${item.url}</span>
+                            </li>
+                        `;
+            });
+            menuHTML += "</ul>";
+
+            showResult(
+              `
+                        <h3>✅ API Via Proxy Success!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Menu Items Count:</strong> ${menuItems.length}</p>
+                        <h4>Menu Items:</h4>
+                        ${menuHTML}
+                    `,
+              true
+            );
+          } else {
+            throw new Error("API returned error");
+          }
+        } catch (error) {
+          showResult(
+            `
+                    <h3>❌ API Via Proxy Failed</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p>Check if Vite dev server is running and proxy is configured.</p>
+                `,
+            false
+          );
+        }
+      }
+
+      async function testAPIStructure() {
+        try {
+          showResult("⏳ Analyzing API response structure...");
+
+          const response = await fetch(
+            "http://localhost:4000/api/reports/menu"
+          );
+          const data = await response.json();
+
+          const analysis = {
+            "Response OK": response.ok,
+            "Status Code": response.status,
+            "Has success field": "success" in data,
+            "success value": data.success,
+            "Has data field": "data" in data,
+            "Has data.menuItems": data.data && "menuItems" in data.data,
+            "menuItems is Array": Array.isArray(data.data?.menuItems),
+            "menuItems count": data.data?.menuItems?.length || 0,
+            "First item structure": data.data?.menuItems?.[0] || null,
+          };
+
+          showResult(
+            `
+                    <h3>📊 API Structure Analysis</h3>
+                    <pre>${JSON.stringify(analysis, null, 2)}</pre>
+                    <h4>Full Response:</h4>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `,
+            true
+          );
+        } catch (error) {
+          showResult(
+            `
+                    <h3>❌ Structure Analysis Failed</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `,
+            false
+          );
+        }
+      }
+
+      // Auto-run test on page load
+      window.onload = () => {
+        testAPIViaProxy();
+      };
+    </script>
+  </body>
+</html>

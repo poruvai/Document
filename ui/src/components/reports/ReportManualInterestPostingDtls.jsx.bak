@@ -1,0 +1,1124 @@
+import React, { useState, useEffect } from 'react'; import React, { useState, useEffect } from 'react';
+
+import { useNavigate } from 'react-router-dom'; import { useNavigate } from 'react-router-dom';
+
+
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000'; const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+
+
+
+const ReportManualInterestPostingDtls = () => {
+  const ReportManualInterestPostingDtls = () => {
+
+    const navigate = useNavigate(); const navigate = useNavigate();
+
+
+
+    // State management  // State management
+
+    const [objectTypes, setObjectTypes] = useState([]); const [objectTypes, setObjectTypes] = useState([]);
+
+    const [tables, setTables] = useState([]); const [tables, setTables] = useState([]);
+
+    const [reportData, setReportData] = useState([]); const [reportData, setReportData] = useState([]);
+
+    const [selectedType, setSelectedType] = useState(null); const [selectedType, setSelectedType] = useState(null);
+
+    const [selectedTable, setSelectedTable] = useState(null); const [selectedTable, setSelectedTable] = useState(null);
+
+    const [loading, setLoading] = useState(false); const [loading, setLoading] = useState(false);
+
+    const [error, setError] = useState(''); const [error, setError] = useState('');
+
+    const [searchTerm, setSearchTerm] = useState(''); const [searchTerm, setSearchTerm] = useState('');
+
+    const [tableSearchTerm, setTableSearchTerm] = useState(''); const [tableSearchTerm, setTableSearchTerm] = useState('');
+
+
+
+    // Fetch Object Types on mount  // Fetch Object Types on mount
+
+    useEffect(() => {
+      useEffect(() => {
+
+        fetchObjectTypes(); fetchObjectTypes();
+
+      }, []);
+    }, []);
+
+
+
+    const fetchObjectTypes = async () => {
+      const fetchObjectTypes = async () => {
+
+        try {
+          try {
+
+            setLoading(true); setLoading(true);
+
+            const response = await fetch(`${API_BASE}/api/dboject/types`); const response = await fetch(`${API_BASE}/api/dboject/types`);
+
+            const data = await response.json(); const data = await response.json();
+
+
+
+            if (data.success) {
+              if (data.success) {
+
+                setObjectTypes(data.data || []); setObjectTypes(data.data || []);
+
+              } else { } else {
+
+                setError('Failed to load object types'); setError('Failed to load object types');
+
+              }
+            }
+
+          } catch (err) { } catch (err) {
+
+            console.error('Error fetching object types:', err); console.error('Error fetching object types:', err);
+
+            setError('Unable to load object types'); setError('Unable to load object types');
+
+          } finally { } finally {
+
+            setLoading(false); setLoading(false);
+
+          }
+        }
+
+  };
+    };
+
+
+
+    const fetchTables = async (slno) => {
+      const fetchTables = async (slno) => {
+
+        try {
+          try {
+
+            setLoading(true); setLoading(true);
+
+            setTables([]); setTables([]);
+
+            setReportData([]); setReportData([]);
+
+            setSelectedTable(null); setSelectedTable(null);
+
+
+
+            const response = await fetch(`${API_BASE}/api/dboject/tables?slno=${slno}`); const response = await fetch(`${API_BASE}/api/dboject/tables?slno=${slno}`);
+
+            const data = await response.json(); const data = await response.json();
+
+
+
+            if (data.success) {
+              if (data.success) {
+
+                setTables(data.data || []); setTables(data.data || []);
+
+              } else { } else {
+
+                setError('Failed to load tables'); setError('Failed to load tables');
+
+              }
+            }
+
+          } catch (err) { } catch (err) {
+
+            console.error('Error fetching tables:', err); console.error('Error fetching tables:', err);
+
+            setError('Unable to load tables'); setError('Unable to load tables');
+
+          } finally { } finally {
+
+            setLoading(false); setLoading(false);
+
+          }
+        }
+
+  };
+    };
+
+
+
+    const fetchObjectDetails = async (tableName) => {
+      const fetchObjectDetails = async (tableName) => {
+
+        try {
+          try {
+
+            setLoading(true); setLoading(true);
+
+            setReportData([]); setReportData([]);
+
+
+
+            const response = await fetch(`${API_BASE}/api/dboject/details?table=${encodeURIComponent(tableName)}`); const response = await fetch(`${API_BASE}/api/dboject/details?table=${encodeURIComponent(tableName)}`);
+
+            const data = await response.json(); const data = await response.json();
+
+
+
+            if (data.success) {
+              if (data.success) {
+
+                setReportData(data.data || []); setReportData(data.data || []);
+
+              } else { } else {
+
+                setError('Failed to load object details'); setError('Failed to load object details');
+
+              }
+            }
+
+          } catch (err) { } catch (err) {
+
+            console.error('Error fetching object details:', err); console.error('Error fetching object details:', err);
+
+            setError('Unable to load object details'); setError('Unable to load object details');
+
+          } finally { } finally {
+
+            setLoading(false); setLoading(false);
+
+          }
+        }
+
+  };
+    };
+
+
+
+    const handleTypeClick = (type) => {
+      const handleTypeClick = (type) => {
+
+        setSelectedType(type); setSelectedType(type);
+
+        fetchTables(type.Slno); fetchTables(type.Slno);
+
+      };
+    };
+
+
+
+    const handleTableClick = (table) => {
+      const handleTableClick = (table) => {
+
+        setSelectedTable(table); setSelectedTable(table);
+
+        fetchObjectDetails(table.TableName); fetchObjectDetails(table.TableName);
+
+      };
+    };
+
+
+
+    const handleClose = () => {
+      const handleClose = () => {
+
+        navigate('/dashboard'); navigate('/dashboard');
+
+      };
+    };
+
+
+
+    const handlePrint = () => {
+      const handlePrint = () => {
+
+        window.print(); window.print();
+
+      };
+    };
+
+
+
+    // Filter report data based on search  // Filter report data based on search
+
+    const filteredData = reportData.filter((item) => {
+      const filteredData = reportData.filter((item) => {
+
+        if (!searchTerm) return true; if (!searchTerm) return true;
+
+        return Object.values(item).some((val) =>    return Object.values(item).some((val) =>
+
+          String(val).toLowerCase().includes(searchTerm.toLowerCase())      String(val).toLowerCase().includes(searchTerm.toLowerCase())
+
+        );    );
+
+      });
+    });
+
+
+
+    // Get column names from first row  // Get column names from first row
+
+    const columns = reportData.length > 0 ? Object.keys(reportData[0]) : []; const columns = reportData.length > 0 ? Object.keys(reportData[0]) : [];
+
+
+
+    // Filter tables based on search term  // Filter tables based on search term
+
+    const filteredTables = tables.filter((table) => {
+      const filteredTables = tables.filter((table) => {
+
+        if (!tableSearchTerm) return true; if (!tableSearchTerm) return true;
+
+        return table.TableName.toLowerCase().includes(tableSearchTerm.toLowerCase()); return table.TableName.toLowerCase().includes(tableSearchTerm.toLowerCase());
+
+      });
+    });
+
+
+
+    return (  return (
+
+      <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f5f5', overflow: 'hidden' }}>    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#f5f5f5', overflow: 'hidden' }}>
+
+        {/* Header - 5% height */}      {/* Header - 5% height */}
+
+        <div style={{      < div style={{
+
+          width: '100%', width: '100%',
+
+          height: '5%', height: '5%',
+
+          backgroundColor: '#1976d2', backgroundColor: '#1976d2',
+
+          color: 'white', color: 'white',
+
+          display: 'flex', display: 'flex',
+
+          alignItems: 'center', alignItems: 'center',
+
+          justifyContent: 'space-between', justifyContent: 'space-between',
+
+          padding: '0 20px', padding: '0 20px',
+
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+
+        }}>      }}>
+
+          <h2 style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>        <h2 style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>
+
+            📊 Database Object Report          📊 Database Object Report
+
+          </h2>        </h2>
+
+          <button        <button
+
+            onClick={handleClose} onClick={handleClose}
+
+            style={{ style={{
+
+            padding: '8px 20px',            padding: '8px 20px',
+
+          fontSize: '13px',            fontSize: '13px',
+
+          backgroundColor: '#1976d2',            backgroundColor: '#1976d2',
+
+          color: 'white',            color: 'white',
+
+          border: '1px solid white',            border: '1px solid white',
+
+          borderRadius: '4px',            borderRadius: '4px',
+
+          cursor: 'pointer',            cursor: 'pointer',
+
+          fontWeight: 'normal',            fontWeight: 'normal',
+
+          transition: 'all 0.3s'            transition: 'all 0.3s'
+
+          }}          }}
+
+          onMouseOver={(e) => { onMouseOver = {(e) => {
+
+            e.target.style.backgroundColor = '#1565c0';            e.target.style.backgroundColor = '#1565c0';
+
+          }}          }}
+
+          onMouseOut={(e) => { onMouseOut = {(e) => {
+
+            e.target.style.backgroundColor = '#1976d2';            e.target.style.backgroundColor = '#1976d2';
+
+          }}          }}
+
+        >        >
+
+          ✕ Close          ✕ Close
+
+        </button>        </button>
+
+      </div>      </div >
+
+
+
+        {/* Error Message */ }      {/* Error Message */ }
+
+    {
+      error && ({ error && (
+
+        <div style={{        < div style={{
+
+          backgroundColor: '#ffebee', backgroundColor: '#ffebee',
+
+          color: '#c62828', color: '#c62828',
+
+          padding: '10px 20px', padding: '10px 20px',
+
+          margin: '10px', margin: '10px',
+
+          borderRadius: '4px', borderRadius: '4px',
+
+          border: '1px solid #ef9a9a'          border: '1px solid #ef9a9a'
+
+        }}>        }}>
+
+          {error}          {error}
+
+        </div>        </div >
+
+      )}      )}
+
+
+
+{/* Main Content Area - 95% height */ } {/* Main Content Area - 95% height */ }
+
+<div style={{ width: '100%', height: '95%', display: 'flex', padding: '10px', gap: '10px' }}>      <div style={{ width: '100%', height: '95%', display: 'flex', padding: '10px', gap: '10px' }}>
+
+
+
+  {/* Left Sidebar - 20% width */}        {/* Left Sidebar - 20% width */}
+
+  <div style={{ width: '20%', height: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>        <div style={{ width: '20%', height: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+
+
+
+    {/* ListBox 1 - Object Types - 20% height */}          {/* ListBox 1 - Object Types - 20% height */}
+
+    <div style={{          < div style={{
+
+      height: '20%', height: '20%',
+
+      backgroundColor: 'white', backgroundColor: 'white',
+
+      borderRadius: '6px', borderRadius: '6px',
+
+      boxShadow: '0 2px 8px rgba(0,0,0,0.1)', boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+
+      overflow: 'hidden', overflow: 'hidden',
+
+      display: 'flex', display: 'flex',
+
+      flexDirection: 'column'            flexDirection: 'column'
+
+    }}>          }}>
+
+      <div style={{            < div style={{
+
+        padding: '12px', padding: '12px',
+
+        backgroundColor: '#1976d2', backgroundColor: '#1976d2',
+
+        color: 'white', color: 'white',
+
+        fontWeight: '600', fontWeight: '600',
+
+        fontSize: '13px'              fontSize: '13px'
+
+      }}>            }}>
+
+        📁 Object Types              📁 Object Types
+
+      </div>            </div>
+
+    <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>            <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+
+      {loading && objectTypes.length === 0 ? ({ loading && objectTypes.length === 0 ? (
+
+                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>Loading...</div>                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>Loading...</div>
+
+      ) : objectTypes.length === 0 ? (): objectTypes.length === 0 ? (
+
+                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>No types found</div>                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>No types found</div>
+
+      ) : (): (
+
+        objectTypes.map((type) => (                objectTypes.map((type) => (
+
+      <div                  <div
+
+        key={type.Slno} key={type.Slno}
+
+        onClick={() => handleTypeClick(type)} onClick={() => handleTypeClick(type)}
+
+        style={{ style={{
+
+                      padding: '8px',                      padding: '8px',
+
+      marginBottom: '4px',                      marginBottom: '4px',
+
+      backgroundColor: selectedType?.Slno === type.Slno ? '#e3f2fd' : '#f9f9f9',                      backgroundColor: selectedType?.Slno === type.Slno ? '#e3f2fd' : '#f9f9f9',
+
+      border: selectedType?.Slno === type.Slno ? '2px solid #1976d2' : '1px solid #e0e0e0',                      border: selectedType?.Slno === type.Slno ? '2px solid #1976d2' : '1px solid #e0e0e0',
+
+      borderRadius: '4px',                      borderRadius: '4px',
+
+      cursor: 'pointer',                      cursor: 'pointer',
+
+      fontSize: '12px',                      fontSize: '12px',
+
+      transition: 'all 0.2s',                      transition: 'all 0.2s',
+
+      fontWeight: selectedType?.Slno === type.Slno ? '600' : 'normal'                      fontWeight: selectedType?.Slno === type.Slno ? '600' : 'normal'
+
+                    }}                    }}
+
+      onMouseOver={(e) => { onMouseOver = {(e) => {
+
+                      if (selectedType?.Slno !== type.Slno) {                      if (selectedType?.Slno !== type.Slno) {
+
+        e.target.style.backgroundColor = '#f0f0f0';                        e.target.style.backgroundColor = '#f0f0f0';
+
+                      }                      }
+
+                    }}                    }}
+
+      onMouseOut={(e) => { onMouseOut = {(e) => {
+
+                      if (selectedType?.Slno !== type.Slno) {                      if (selectedType?.Slno !== type.Slno) {
+
+        e.target.style.backgroundColor = '#f9f9f9';                        e.target.style.backgroundColor = '#f9f9f9';
+
+                      }                      }
+
+                    }}                    }}
+
+                  >                  >
+
+      {type.ObjectTpe}                    {type.ObjectTpe}
+
+    </div>                  </div>
+
+    ))                ))
+
+              )}              )}
+
+  </div>            </div>
+
+</div>          </div>
+
+
+
+{/* ListBox 2 - Tables - 75% height */ } {/* ListBox 2 - Tables - 75% height */ }
+
+<div style={{          < div style={{
+
+  height: '75%', height: '75%',
+
+  backgroundColor: 'white', backgroundColor: 'white',
+
+  borderRadius: '6px', borderRadius: '6px',
+
+  boxShadow: '0 2px 8px rgba(0,0,0,0.1)', boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+
+  overflow: 'hidden', overflow: 'hidden',
+
+  display: 'flex', display: 'flex',
+
+  flexDirection: 'column'            flexDirection: 'column'
+
+}}>          }}>
+
+  <div style={{            < div style={{
+
+    padding: '12px', padding: '12px',
+
+    backgroundColor: '#1976d2', backgroundColor: '#1976d2',
+
+    color: 'white', color: 'white',
+
+    fontWeight: '600', fontWeight: '600',
+
+    fontSize: '13px'              fontSize: '13px'
+
+  }}>            }}>
+
+    📋 Tables              📋 Tables
+
+  </div>            </div>
+
+
+
+{/* Search box for tables */ } {/* Search box for tables */ }
+
+{
+  selectedType && tables.length > 0 && ({ selectedType && tables.length > 0 && (
+
+    <div style={{ padding: '8px' }}>              <div style={{ padding: '8px' }}>
+
+      <input                <input
+
+        type="text" type="text"
+
+        placeholder="🔍 Search tables..." placeholder="🔍 Search tables..."
+
+        value={tableSearchTerm} value={tableSearchTerm}
+
+        onChange={(e) => setTableSearchTerm(e.target.value)} onChange={(e) => setTableSearchTerm(e.target.value)}
+
+        style={{ style={{
+
+                    width: '100%',                    width: '100%',
+
+      padding: '6px 10px',                    padding: '6px 10px',
+
+      fontSize: '12px',                    fontSize: '12px',
+
+      border: '2px solid #e0e0e0',                    border: '2px solid #e0e0e0',
+
+      borderRadius: '4px',                    borderRadius: '4px',
+
+      outline: 'none',                    outline: 'none',
+
+      transition: 'border 0.3s',                    transition: 'border 0.3s',
+
+      boxSizing: 'border-box'                    boxSizing: 'border-box'
+
+                  }}                  }}
+
+      onFocus={(e) => e.target.style.borderColor = '#1976d2'}                  onFocus={(e) => e.target.style.borderColor = '#1976d2'}
+
+      onBlur={(e) => e.target.style.borderColor = '#e0e0e0'}                  onBlur={(e) => e.target.style.borderColor = '#e0e0e0'}
+
+                />                />
+
+    </div>              </div>
+
+  )}            )}
+
+
+
+<div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>            <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+
+  {!selectedType ? ({!selectedType ? (
+
+  <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>
+
+    Select an object type                  Select an object type
+
+  </div>                </div>
+
+  ) : loading && tables.length === 0 ? (              ) : loading && tables.length === 0 ? (
+
+  <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>Loading...</div>                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>Loading...</div>
+
+  ) : tables.length === 0 ? (              ) : tables.length === 0 ? (
+
+  <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>No tables found</div>                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>No tables found</div>
+
+  ) : filteredTables.length === 0 ? (              ) : filteredTables.length === 0 ? (
+
+  <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>No matching tables found</div>                <div style={{ textAlign: 'center', padding: '20px', color: '#666', fontSize: '12px' }}>No matching tables found</div>
+
+  ) : (              ) : (
+
+                filteredTables.map((table, index) => (                filteredTables.map((table, index) => (
+
+  <div                  <div
+
+    key={index} key={index}
+
+    onClick={() => handleTableClick(table)} onClick={() => handleTableClick(table)}
+
+    style={{ style={{
+
+                      padding: '8px',                      padding: '8px',
+
+  marginBottom: '4px',                      marginBottom: '4px',
+
+  backgroundColor: selectedTable?.TableName === table.TableName ? '#e8f5e9' : '#f9f9f9',                      backgroundColor: selectedTable?.TableName === table.TableName ? '#e8f5e9' : '#f9f9f9',
+
+  border: selectedTable?.TableName === table.TableName ? '2px solid #4caf50' : '1px solid #e0e0e0',                      border: selectedTable?.TableName === table.TableName ? '2px solid #4caf50' : '1px solid #e0e0e0',
+
+  borderRadius: '4px',                      borderRadius: '4px',
+
+  cursor: 'pointer',                      cursor: 'pointer',
+
+  fontSize: '12px',                      fontSize: '12px',
+
+  transition: 'all 0.2s',                      transition: 'all 0.2s',
+
+  fontWeight: selectedTable?.TableName === table.TableName ? '600' : 'normal'                      fontWeight: selectedTable?.TableName === table.TableName ? '600' : 'normal'
+
+                    }}                    }}            <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+
+    onMouseOver={(e) => {
+      {
+        !selectedType ? (
+
+                      if (selectedTable?.TableName !== table.TableName) {
+          <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
+
+          e.target.style.backgroundColor = '#f0f0f0';                  Select an object type
+
+                      }                </div>
+
+        }
+      }              ) : loading && tables.length === 0 ? (
+
+    onMouseOut={(e) => {
+      <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>Loading...</div>
+
+      if (selectedTable?.TableName !== table.TableName) {              ) : tables.length === 0 ? (
+
+    e.target.style.backgroundColor = '#f9f9f9';                <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>No tables found</div>
+
+                      }              ) : filteredTables.length === 0 ? (
+
+                    }}                <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>No matching tables found</div>
+
+                  >              ) : (
+
+    {table.TableName}                filteredTables.map((table, index) => (
+
+  </div>                  <div
+
+                ))                    key={index}
+
+              )}                    onClick={() => handleTableClick(table)}
+
+</div>                    style={{
+
+          </div>                      padding: '10px',
+
+  marginBottom: '4px',
+
+        </div > backgroundColor: selectedTable?.TableName === table.TableName ? '#e8f5e9' : '#f9f9f9',
+
+  border: selectedTable?.TableName === table.TableName ? '2px solid #4caf50' : '1px solid #e0e0e0',
+
+    {/* Right Side - Report Area - 80% width, 95% height */ }                      borderRadius: '4px',
+
+      <div style={{
+        cursor: 'pointer',
+
+        width: '80%', fontSize: '13px',
+
+        height: '100%', transition: 'all 0.2s',
+
+        backgroundColor: 'white', fontWeight: selectedTable?.TableName === table.TableName ? '600' : '400'
+
+          borderRadius: '6px',
+      }}
+
+        boxShadow: '0 2px 8px rgba(0,0,0,0.1)', onMouseOver = {(e) => {
+
+  display: 'flex',                      if (selectedTable?.TableName !== table.TableName) {
+
+    flexDirection: 'column', e.target.style.backgroundColor = '#f0f0f0';
+
+    overflow: 'hidden'
+  }
+
+}}>                    }}
+
+onMouseOut = {(e) => {
+
+  {/* Report Header with Search and Print */ } if (selectedTable?.TableName !== table.TableName) {
+
+    <div style={{
+      e.target.style.backgroundColor = '#f9f9f9';
+
+      padding: '12px 16px',
+    }
+
+            borderBottom: '2px solid #e0e0e0',                    }
+}
+
+display: 'flex',                  >
+
+  justifyContent: 'space-between', { table.TableName }
+
+alignItems: 'center',                  </div >
+
+  backgroundColor: '#fafafa'                ))
+
+          }}>              )}
+
+            <div style={{ flex: 1, marginRight: '20px' }}>            </div>
+
+              <input          </div>
+
+                type="text"          </div>
+
+placeholder = "🔍 Search in report..."
+
+value = { searchTerm }          {/* Right Side - Report Area - 80% width, 95% height */ }
+
+onChange = {(e) => setSearchTerm(e.target.value)}          <div style={{
+
+  style={{            width: '80%',
+
+    width: '100%', height: '95%',
+
+      padding: '8px 12px', backgroundColor: 'white',
+
+        fontSize: '12px', borderRadius: '6px',
+
+          border: '2px solid #e0e0e0', boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+
+            borderRadius: '4px', display: 'flex',
+
+              outline: 'none', flexDirection: 'column',
+
+                transition: 'border 0.3s'            overflow: 'hidden'
+
+                }}          }}>
+
+  onFocus={ (e) => e.target.style.borderColor = '#1976d2' }
+
+onBlur = {(e) => e.target.style.borderColor = '#e0e0e0'}            {/* Report Header with Search and Print */ }
+
+              />            <div style={{
+
+            </div > padding: '12px 16px',
+
+  <button borderBottom: '2px solid #e0e0e0',
+
+    onClick = { handlePrint }              display: 'flex',
+
+      style = {{
+        justifyContent: 'space-between',
+
+          padding: '8px 20px', alignItems: 'center',
+
+            fontSize: '13px', backgroundColor: '#fafafa'
+
+  backgroundColor: '#1976d2',            }}>
+
+    color: 'white', <div style={{ flex: 1, marginRight: '20px' }}>
+
+      border: 'none',                <input
+
+        borderRadius: '4px',                  type="text"
+
+      cursor: 'pointer',                  placeholder="🔍 Search in report..."
+
+      fontWeight: 'normal',                  value={searchTerm}
+
+      transition: 'all 0.3s',                  onChange={(e) => setSearchTerm(e.target.value)}
+
+      display: 'flex',                  style={{
+
+        alignItems: 'center', width: '100%',
+
+        gap: '6px'                    padding: '8px 12px',
+
+      }}                    fontSize: '12px',
+
+      onMouseOver={(e) => e.target.style.backgroundColor = '#1565c0'}                    border: '2px solid #e0e0e0',
+
+      onMouseOut={(e) => e.target.style.backgroundColor = '#1976d2'}                    borderRadius: '4px',
+
+            >                    outline: 'none',
+
+      🖨️ Print                    transition: 'border 0.3s'
+
+    </button>                  }}
+
+          </div > onFocus={ (e) => e.target.style.borderColor = '#1976d2' }
+
+onBlur = {(e) => e.target.style.borderColor = '#e0e0e0'}
+
+{/* Report Content */ }                />
+
+  < div style = {{ flex: 1, overflowY: 'auto', padding: '15px' }}>              </div >
+
+    {!selectedTable ? (              <button
+
+              <div style={{                onClick={handlePrint}
+
+                display: 'flex',                style={{
+
+                flexDirection: 'column', padding: '8px 20px',
+
+  alignItems: 'center', fontSize: '13px',
+
+    justifyContent: 'center', backgroundColor: '#1976d2',
+
+      height: '100%', color: 'white',
+
+        color: '#999'                  border: 'none',
+
+              }}> borderRadius: '4px',
+
+  <div style={{ fontSize: '40px', marginBottom: '15px' }}>📊</div>                  cursor: 'pointer',
+
+    <h3 style={{ margin: '0 0 8px 0', color: '#666', fontSize: '14px', fontWeight: 'normal' }}>No Table Selected</h3>                  fontWeight: 'normal',
+
+      <p style={{ margin: 0, fontSize: '12px' }}>Select a table from the left sidebar to view details</p>                  transition: 'all 0.3s',
+
+              </div > display: 'flex',
+
+            ) : loading ? (alignItems: 'center',
+
+              <div style = {{ gap: '6px'
+
+                display: 'flex', }}
+
+        alignItems: 'center', onMouseOver = {(e) => e.target.style.backgroundColor = '#1565c0'}
+
+        justifyContent: 'center', onMouseOut = {(e) => e.target.style.backgroundColor = '#1976d2'}
+
+        height: '100%',              >
+
+          fontSize: '13px',                🖨️ Print
+
+color: '#666'              </button >
+
+              }}>            </div >
+
+  Loading report data...
+
+              </div > {/* Report Content */ }
+
+            ) : filteredData.length === 0 ? (            <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
+
+              <div style={{              {!selectedTable ? (
+
+                display: 'flex',                <div style={{
+
+                flexDirection: 'column',                  display: 'flex',
+
+                alignItems: 'center',                  flexDirection: 'column',
+
+                justifyContent: 'center',                  alignItems: 'center',
+
+                height: '100%',                  justifyContent: 'center',
+
+                color: '#999'                  height: '100%',
+
+              }}>                  color: '#999'
+
+                <div style={{ fontSize: '40px', marginBottom: '15px' }}>📭</div>                }}>
+
+                <h3 style={{ margin: '0 0 8px 0', color: '#666', fontSize: '14px', fontWeight: 'normal' }}>No Data Found</h3>                  <div style={{ fontSize: '48px', marginBottom: '20px' }}>📊</div>
+
+                <p style={{ margin: 0, fontSize: '12px' }}>No records available for this table</p>                  <h3 style={{ margin: '0 0 10px 0', color: '#666' }}>No Table Selected</h3>
+
+              </div>                  <p style={{ margin: 0 }}>Select a table from the left sidebar to view details</p>
+
+) : (                </div >
+
+              <div style={{ width: '100%', overflowX: 'auto' }}>              ) : loading ? (
+
+                <table style={{                <div style={{
+
+                  width: '100%',                  display: 'flex',
+
+                  borderCollapse: 'collapse',                  alignItems: 'center',
+
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.1)'                  justifyContent: 'center',
+
+                }}>                  height: '100%',
+
+                  <thead>                  fontSize: '16px',
+
+                    <tr style={{ backgroundColor: '#1976d2', color: 'white' }}>                  color: '#666'
+
+                      {columns.map((col, index) => (                }}>
+
+                        <th key={index} style={{                  Loading report data...
+
+                          padding: '10px',                </div>
+
+                          textAlign: 'left',              ) : filteredData.length === 0 ? (
+
+                          fontSize: '12px',                <div style={{
+
+                          fontWeight: '600',                  display: 'flex',
+
+                          borderBottom: '2px solid #1565c0',                  flexDirection: 'column',
+
+                          position: 'sticky',                  alignItems: 'center',
+
+                          top: 0,                  justifyContent: 'center',
+
+                          backgroundColor: '#1976d2'                  height: '100%',
+
+                        }}>                  color: '#999'
+
+                          {col}                }}>
+
+                        </th>                  <div style={{ fontSize: '48px', marginBottom: '20px' }}>📭</div>
+
+                      ))}                  <h3 style={{ margin: '0 0 10px 0', color: '#666' }}>No Data Found</h3>
+
+                    </tr>                  <p style={{ margin: 0 }}>No records available for this table</p>
+
+                  </thead>                </div>
+
+                  <tbody>              ) : (
+
+                    {filteredData.map((row, rowIndex) => (                <div style={{ width: '100%', overflowX: 'auto' }}>
+
+                      <tr key={rowIndex} style={{                  <table style={{
+
+                        backgroundColor: rowIndex % 2 === 0 ? '#ffffff' : '#f9f9f9',                    width: '100%',
+
+                        transition: 'background-color 0.2s'                    borderCollapse: 'collapse',
+
+                      }}                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+
+                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#e3f2fd'}                  }}>
+
+                      onMouseOut={(e) => e.currentTarget.style.backgroundColor = rowIndex % 2 === 0 ? '#ffffff' : '#f9f9f9'}                    <thead>
+
+                      >                      <tr style={{ backgroundColor: '#1976d2', color: 'white' }}>
+
+                        {columns.map((col, colIndex) => (                        {columns.map((col, index) => (
+
+                          <td key={colIndex} style={{                          <th key={index} style={{
+
+                            padding: '8px 10px',                            padding: '12px',
+
+                            fontSize: '11px',                            textAlign: 'left',
+
+                            borderBottom: '1px solid #e0e0e0',                            fontSize: '13px',
+
+                            color: '#333',                            fontWeight: '600',
+
+                            fontWeight: 'normal'                            borderBottom: '2px solid #1565c0',
+
+                          }}>                            position: 'sticky',
+
+                            {row[col] !== null && row[col] !== undefined ? String(row[col]) : '-'}                            top: 0,
+
+                          </td>                            backgroundColor: '#1976d2'
+
+                        ))}                          }}>
+
+                      </tr>                            {col}
+
+                    ))}                          </th>
+
+                  </tbody>                        ))}
+
+                </table>                      </tr >
+
+              </div >                    </thead >
+
+            )}                    <tbody>
+
+</div>                      {
+  filteredData.map((row, rowIndex) => (
+
+    <tr key={rowIndex} style={{
+
+          {/* Report Footer */} backgroundColor:rowIndex % 2 === 0 ? '#ffffff' : '#f9f9f9',
+
+    {
+      filteredData.length > 0 && (transition: 'background-color 0.2s'
+
+        <div style = {{ }
+    }
+
+              padding: '10px 16px', onMouseOver = {(e) => e.currentTarget.style.backgroundColor = '#e3f2fd'}
+
+borderTop: '2px solid #e0e0e0', onMouseOut = {(e) => e.currentTarget.style.backgroundColor = rowIndex % 2 === 0 ? '#ffffff' : '#f9f9f9'}
+
+backgroundColor: '#fafafa',                        >
+
+  fontSize: '12px', {
+    columns.map((col, colIndex) => (
+
+      color: '#666',                            <td key = { colIndex } style = {{
+
+        fontWeight: 'normal'                              padding: '10px 12px',
+
+      }} > fontSize: '13px',
+
+        Total Records: { filteredData.length } | Table: { selectedTable?.TableName } borderBottom: '1px solid #e0e0e0',
+
+            </div > color: '#333'
+
+          )}                            }}>
+
+        </div > { row[col] !== null && row[col] !== undefined ? String(row[col]) : '-' }
+
+                            </td >
+
+      </div >                          ))}
+
+                        </tr >
+
+  {/* Print Styles */ }                      ))}
+
+<style>{`                    </tbody>
+
+        @media print {                  </table>
+
+          body * {                </div>
+
+            visibility: hidden;              )}
+
+          }            </div>
+
+          .report-area, .report-area * {
+
+            visibility: visible;            {/* Report Footer */}
+
+          }            {filteredData.length > 0 && (
+
+          .report-area {              <div style={{
+
+            position: absolute;                padding: '12px 20px',
+
+            left: 0;                borderTop: '2px solid #e0e0e0',
+
+            top: 0;                backgroundColor: '#fafafa',
+
+          }                fontSize: '13px',
+
+        }                color: '#666',
+
+      `}</style>                fontWeight: '600'
+
+    </div >              }}>
+
+  );                Total Records: { filteredData.length } | Table: { selectedTable?.TableName }
+
+};              </div >
+
+            )}
+
+export default ReportManualInterestPostingDtls;          </div >
+
+        </div >
+
+  {/* Print Styles */ }
+  < style > {`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          .report-area, .report-area * {
+            visibility: visible;
+          }
+          .report-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+          }
+        }
+      `}</style >
+      </div >
+      );
+};
+
+export default ReportManualInterestPostingDtls;
